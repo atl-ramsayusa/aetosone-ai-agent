@@ -17,6 +17,7 @@ from .settings import SettingsError, fields
 
 INGRESS_GATEWAY = "172.30.32.2"
 PAGE = Path(__file__).with_name("dashboard.html")
+LOGO = Path(__file__).with_name("logo.png")
 
 
 @web.middleware
@@ -30,6 +31,9 @@ async def only_home_assistant(request: web.Request, handler):
 def make_app(agent: Agent) -> web.Application:
     async def page(_):
         return web.FileResponse(PAGE, headers={"Cache-Control": "no-cache"})
+
+    async def logo(_):
+        return web.FileResponse(LOGO, headers={"Cache-Control": "max-age=86400"})
 
     async def view(_):
         return web.json_response(agent.view())
@@ -120,7 +124,7 @@ def make_app(agent: Agent) -> web.Application:
         return web.json_response({"ok": True})
 
     app = web.Application(middlewares=[only_home_assistant])
-    app.add_routes([web.get("/", page), web.get("/api/view", view), web.get("/health", health), web.post("/api/mode", mode),
+    app.add_routes([web.get("/", page), web.get("/logo.png", logo), web.get("/api/view", view), web.get("/health", health), web.post("/api/mode", mode),
                     web.get("/api/providers", providers), web.post("/api/providers", answers(save_provider)),
                     web.delete("/api/providers/{id}", answers(remove_provider)),
                     web.post("/api/providers/{id}/up", answers(move_provider)),

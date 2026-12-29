@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- The app and its page show the Aetos One logo.
+
 ## 0.4.1
 
 - Testing a provider that was added in an earlier version says why it failed.
