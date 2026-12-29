@@ -1,5 +1,5 @@
 name: AetosOne AI Agent
-version: "0.4.1"
+version: "0.4.2"
 slug: aetosone_ai_agent
 description: Watches the whole home and runs fans, lights, AC and ambient lighting by itself
 url: https://github.com/atl-ramsayusa/aetosone-ai-agent
