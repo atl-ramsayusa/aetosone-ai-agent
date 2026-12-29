@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AetosOne Agent</title><style>
+:root{color-scheme:light dark;--bg:#f5f6f5;--card:#fff;--ink:#1d2421;--soft:#5d6863;--line:#dfe3e1;--go:#0b6e4f;--on:#fff;--wait:#8a5a00;--bad:#a5281b}
+@media(prefers-color-scheme:dark){:root{--bg:#121614;--card:#1a1f1d;--ink:#e8ece9;--soft:#9aa6a0;--line:#2f3834;--go:#5fcf9f;--on:#0d1a14;--wait:#e0b050;--bad:#ff9a8a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1120px;margin:auto;padding:0 16px}main{padding-top:16px;padding-bottom:64px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:16px!important}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:0}h3{font-size:16px;margin:24px 0 0}p{margin:4px 0}
+.soft{color:var(--soft);font-size:14px}.go{color:var(--go)}.wait{color:var(--wait)}.bad{color:var(--bad)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+nav button{white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--soft)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--go);font-weight:600}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:var(--on);font-weight:600}button:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;min-height:44px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--soft);background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--go);flex:none}
+input[type=range]{padding:0;border:0;accent-color:var(--go);min-width:0;background:none}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+label{display:block;font-size:14px}label>input,label>select{margin-top:4px;font-size:16px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}label.check>input{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-top:8px;align-items:end}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.row{border-top:1px solid var(--line);padding:10px 0;min-width:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.line>:first-child{min-width:0;flex:1 1 150px;overflow-wrap:anywhere}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctl select{width:auto}.ctl input[type=number]{width:84px}
+.slide{display:grid;grid-template-columns:88px 1fr 64px;gap:8px;align-items:center;font-size:14px}.slide>:last-child{text-align:right}
+.switch{width:52px;min-height:44px;padding:0;border:0;background:none;position:relative;flex:none}
+.switch:before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:var(--line);border:1px solid var(--soft)}
+.switch:after{content:"";position:absolute;top:12px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--soft)}
+.switch[aria-checked=true]:before{background:var(--go);border-color:var(--go)}.switch[aria-checked=true]:after{left:28px;background:var(--on)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:14px}summary:before{content:"›";margin-right:8px;transition:none}details[open]>summary:before{transform:rotate(90deg)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.days{display:flex;flex-wrap:wrap;gap:4px 14px}.days .check{font-size:14px;gap:6px}
+.narrow{max-width:640px}.status{min-height:24px}
+</style></head><body>
+<header><div class="top"><div><h1>AetosOne Agent</h1><p class="soft" id="status" role="status">Loading…</p></div><button id="mode" class="main" hidden></button></div>
+<div><nav role="tablist" id="tabs"></nav></div></header>
+<main>
+<section id="home"><div class="card" id="summary" style="margin-bottom:16px"></div><div class="grid" id="rooms"></div></section>
+<section id="devices" hidden><div class="filters"><label>Search<input id="dfind" type="search"></label><label>Show<select id="dshow"></select></label></div><p class="soft" id="dcount" role="status"></p><div class="grid" id="dlist"></div></section>
+<section id="ai" class="narrow" hidden></section>
+<section id="rules" hidden></section>
+<section id="activity" hidden><div class="filters"><label>Search<input id="lfind" type="search"></label><label>Show<select id="lshow"></select></label><label>Room<select id="lroom"></select></label></div><div class="card"><div id="log"></div><button id="lmore" hidden>Show more</button></div></section>
+</main><script>
+const $=id=>document.getElementById(id);let V,S,tab='home';
+const TABS={home:'Rooms',devices:'Devices',rules:'Rules',ai:'AI providers',activity:'Activity'};
+function el(tag,text,cls,...kids){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;e.append(...kids);return e}
+function button(text,cls,run){const b=el('button',text,cls);b.type='button';b.onclick=()=>run(b);return b}
+function field(text,input){return el('label',text,'',input)}
+function check(text,on){const i=el('input');i.type='checkbox';i.checked=on;const l=el('label',null,'check',i,text);l.box=i;return l}
+function select(options,value){const s=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;s.append(o)}s.value=value??'';return s}
+function number(f,value,hint){const i=el('input');Object.assign(i,{type:'number',min:f.min,max:f.max,step:f.step,inputMode:'decimal',placeholder:hint??''});i.value=value??'';return i}
+function say(){const p=el('p','','soft status');p.setAttribute('role','status');p.ok=t=>{p.className='soft status go';p.textContent=t};p.bad=t=>{p.className='soft status bad';p.textContent=t};p.plain=t=>{p.className='soft status';p.textContent=t};return p}
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
+const when=t=>new Date(t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
+const count=(n,one,many)=>n+' '+(n===1?one:many);
+const roomOptions=()=>[['','No room'],...V.rooms.map(r=>[r.id,r.name])];
+async function api(path,method='GET',body){let r,j;try{r=await fetch('api/'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});j=await r.json()}catch{throw Error("Can't reach the agent. Try again.")}
+ if(!r.ok)throw Error(j.error||'That did not work. Try again.');return j}
+const entity=(id,what,body)=>api(`entity/${encodeURIComponent(id)}/${what}`,'POST',body);
+const setDevice=(id,data)=>api('settings/device/'+encodeURIComponent(id),'POST',data);
+async function settings(){S=await api('settings');return S}
+// Runs a save, shows how it went and refreshes the page's data.
+async function attempt(note,run,done){note.plain('Saving…');try{await run();await settings();await load();note.ok(done);return true}catch(e){note.bad(e.message);return false}}
+
+// Devices
+const SWITCHED=['light','fan','switch','input_boolean','humidifier','media_player','water_heater'];
+function deviceRow(d){
+ const box=el('div',null,'row'),name=el('div'),sub=el('div','','soft'),ctl=el('div',null,'ctl'),slides=el('div'),note=say(),parts=[];note.hidden=true;let quiet=0;
+ box.append(el('div',null,'line',el('div',null,'',name,sub),ctl),slides,note);
+ const send=async(act,value)=>{quiet=Date.now()+2500;note.hidden=true;try{await entity(d.id,'command',{do:act,value});setTimeout(load,1200)}catch(e){note.hidden=false;note.bad(e.message);quiet=0;load()}};
+ const slide=(label,act,min,max,unit,get,step=1)=>{const i=el('input'),v=el('span');Object.assign(i,{type:'range',min,max,step});i.setAttribute('aria-label',`${label} of ${d.name}`);
+  i.oninput=()=>{quiet=Date.now()+4000;v.textContent=i.value+unit};i.onchange=()=>send(act,+i.value);slides.append(el('div',null,'slide',el('span',label,'soft'),i,v));
+  parts.push(()=>{const x=get();i.disabled=d.offline;i.value=x??min;v.textContent=x==null?'':x+unit})};
+ const act=(text,what)=>{const b=button(text,'',()=>send(what));ctl.append(b);parts.push(()=>b.disabled=d.offline&&d.domain!=='scene')};
+ if(SWITCHED.includes(d.domain)){const s=button('','switch',()=>{const on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);send(on?'on':'off')});s.setAttribute('role','switch');s.setAttribute('aria-label',d.name);
+  parts.push(()=>{s.disabled=d.offline;s.setAttribute('aria-checked',!d.offline&&d.state!=='off'&&d.state!=='standby')});ctl.append(s)}
+ if(d.domain==='fan'&&d.has_speed)slide('Speed','speed',0,100,'%',()=>d.state==='on'?d.percentage:0);
+ if(d.domain==='light'&&d.colour_modes.some(m=>m!=='onoff'&&m!=='unknown'))slide('Brightness','brightness',1,100,'%',()=>d.state==='on'?d.brightness:null);
+ if(d.colour_modes.includes('color_temp'))slide('Colour','colour',d.kelvins[0],d.kelvins[1],' K',()=>d.kelvin,100);
+ if(d.domain==='cover'){act('Open','open');act('Close','close');if(d.position!=null)slide('Position','position',0,100,'%',()=>d.position)}
+ if(d.domain==='scene')act('Activate','on');
+ if(d.domain==='vacuum'){act('Start','start');act('Send to base','return')}
+ if(d.domain==='climate'){const m=select(d.modes.map(x=>[x,cap(x.replace('_',' '))]),d.state);m.setAttribute('aria-label','Mode of '+d.name);m.onchange=()=>send('mode',m.value);ctl.append(m);parts.push(()=>{m.disabled=d.offline;m.value=d.state});slide('Temperature','temperature',d.targets[0],d.targets[1],' °C',()=>d.target,.5)}
+ const more=el('details'),form=el('div');more.append(el('summary','Settings'),form);box.append(more);
+ more.ontoggle=()=>{if(more.open&&!form.children.length)deviceForm(form,d,()=>d)};
+ return{box,busy:()=>more.open,update(n){d=n;name.textContent=d.name;
+  const hold=d.hold&&!d.owners.length?`Left alone until ${when(d.hold*1000)}`:'';
+  sub.textContent=[d.offline?'':cap(d.state)+(d.measured!=null?`, ${d.measured} °C now`:''),hold||(d.status?cap(d.status):V.mode==='act'?'Automatic':'Ready for automatic control')].filter(Boolean).join(' · ');
+  sub.className='soft '+(d.status?d.offline||/room first/.test(d.status)?'wait':'':'go');if(Date.now()>quiet)parts.forEach(p=>p())}}}
+const signature=d=>[d.domain,d.has_speed,d.modes,d.colour_modes,d.included,d.position!=null,d.kelvins,d.targets].join();
+function deviceForm(form,d,now){
+ const s=S.devices[d.id]||{},note=say(),room=select(roomOptions(),d.area),ctl=select([['auto','Automatic'],['off_only','Only switch it off, never on'],['never','Never, only by hand']],s.control||'auto'),grid=el('div',null,'fields');
+ grid.append(field('Room',room));
+ if(!d.included){form.append(el('p','The agent does not use this device. Hand it over and the AI review may use it too.','soft'),grid)}
+ else{grid.append(field('Automatic control',ctl));form.append(grid)}
+ let low,high,kind;const unit={fan:'speed (%)',climate:'temperature (°C)',light:'brightness (%)'}[d.domain];
+ if(d.included&&unit&&(d.domain!=='fan'||d.has_speed)){const f=d.domain==='climate'?{min:10,max:35,step:.5}:{min:1,max:100,step:1};low=number(f,s.low,'No limit');high=number(f,s.high,'No limit');grid.append(field('Lowest '+unit,low),field('Highest '+unit,high))}
+ if(d.kind==='light'||d.kind==='ambient'){kind=select([['light','Room light'],['ambient','Ambient light']],d.kind);grid.append(field('Use as',kind))}
+ const save=(include,text)=>attempt(note,async()=>{await setDevice(d.id,{control:ctl.value,low:low?.value,high:high?.value,kind:kind&&(s.kind||kind.value!==d.kind)?kind.value:undefined,include});if(room.value!==(now().area||''))await entity(d.id,'area',{area:room.value})},text);
+ const acts=el('div',null,'acts');form.append(acts,note);
+ if(!d.included){acts.append(button('Hand it to the agent','main',()=>save(true,'The agent may now use it.')),button('Save room','',()=>save(false,'Saved.')));return}
+ acts.append(button('Save','main',()=>save(!!s.include,'Saved.')));
+ if(s.include)acts.append(button('Take it back from the agent','',()=>save(false,'The agent no longer uses it.')));
+ if(!d.owners.length){const pause=select([['','Leave alone for…'],[60,'1 hour'],[240,'4 hours'],[1440,'1 day'],[10080,'7 days'],['0','Resume automatic control']],'');pause.style.width='auto';pause.setAttribute('aria-label','Leave '+d.name+' alone for');
+  pause.onchange=async()=>{const m=pause.value;pause.value='';if(m!=='')attempt(note,()=>entity(d.id,'hold',{minutes:+m}),m==='0'?'Automatic control resumed.':'The agent leaves it alone.')};acts.append(pause)}}
+function sensorRow(x,full){
+ const box=el('div',null,'row'),name=el('div'),sub=el('div','','soft'),note=say(),ctl=el('div',null,'ctl');note.hidden=true;box.append(el('div',null,'line',el('div',null,'',name,sub),ctl),note);
+ const run=(f,t)=>{note.hidden=false;return attempt(note,f,t)};let use,room;
+ if(full||!x.area){room=select(roomOptions(),x.area);room.setAttribute('aria-label','Room of '+x.name);room.onchange=()=>run(()=>entity(x.id,'area',{area:room.value}),'Room saved.');ctl.append(room)}
+ if(x.area){use=check('Use',x.used);use.box.setAttribute('aria-label','Use '+x.name);use.box.onchange=()=>run(()=>setDevice(x.id,{control:use.box.checked?'auto':'never'}),use.box.checked?'Used again.':'No longer used.');ctl.append(use)}
+ return{box,busy:()=>box.contains(document.activeElement)&&document.activeElement.tagName==='SELECT',update(n){x=n;name.textContent=x.name;const v=x.use==='presence'||/^(on|off)$/.test(x.state)?x.state==='on'?'Movement':'No movement':`${x.state} ${x.unit||''}`;
+  sub.textContent=[x.offline?'Offline':v,x.area?x.used?{lux:'light level'}[x.use]||x.use:'not used':'needs a room first'].join(' · ');sub.className='soft '+(x.offline||!x.area?'wait':'');if(use)use.box.checked=x.used}}}
+// Keeps one element per item, so an open form or a slider in use is never replaced.
+function keep(host,map,items,key,make,sign=()=>''){const want=[];for(const it of items){const k=key(it),g=sign(it);let c=map.get(k);if(!c||(c.sign!==g&&!c.busy())){c=make(it);c.sign=g;map.set(k,c)}c.update(it);want.push(c.box)}
+ const live=new Set(items.map(key));for(const k of map.keys())if(!live.has(k))map.delete(k);
+ if(host.children.length!==want.length||want.some((x,i)=>host.children[i]!==x))host.replaceChildren(...want)}
+
+// Rooms
+const rooms=new Map();
+function roomCard(r){
+ const box=el('div',null,'card'),facts=el('p','','soft'),state=el('p','','soft'),list=el('div'),dm=new Map(),sm=new Map(),none=el('p','No devices here yet. Give a device this room on the Devices tab.','soft');
+ const sens=el('details'),sh=el('summary'),sl=el('div');sens.append(sh,sl);const more=el('details'),form=el('div');more.append(el('summary','Room settings and schedule'),form);
+ box.append(el('h2',r.name),facts,state,none,list,sens,more);more.ontoggle=()=>{if(more.open){if(!form.children.length)roomForm(form,r)}else form.replaceChildren()};
+ return{box,busy:()=>true,update(n){r=n;box.firstChild.textContent=r.name;const f=[];if(r.temperature!=null)f.push(r.temperature.toFixed(1)+' °C');if(r.humidity!=null)f.push(Math.round(r.humidity)+'% humidity');if(r.lux!=null)f.push(Math.round(r.lux)+' lux');
+  f.push(r.occupied==null?'no presence information':r.occupied?'someone there':'empty');if(r.dark!=null)f.push(r.dark?'dark':'light');if(r.asleep)f.push('sleep time');facts.textContent=cap(f.join(' · '));
+  state.textContent=!r.enabled?'Automatic control is off':r.period?.pause?`Paused by the schedule until ${r.period.end}`:`Comfort ${r.comfort} °C`+(r.period?.comfort_temp!=null?`, by the schedule until ${r.period.end}`:r.period?`, schedule active until ${r.period.end}`:r.ai_reason?`, set by the AI: ${r.ai_reason}`:'');state.className='soft '+(!r.enabled||r.period?.pause?'wait':'go');
+  const ds=V.devices.filter(d=>d.area===r.id&&d.included),ss=V.sensors.filter(s=>s.area===r.id);none.hidden=!!ds.length;keep(list,dm,ds,d=>d.id,deviceRow,signature);
+  sens.hidden=!ss.length;sh.textContent=count(ss.length,'sensor','sensors');keep(sl,sm,ss,s=>s.id,s=>sensorRow(s),s=>s.area)}}}
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function periodRow(p={days:[0,1,2,3,4,5,6],start:'',end:''}){
+ const box=el('div',null,'row'),days=DAYS.map((d,i)=>check(d,p.days.includes(i))),start=el('input'),end=el('input'),temp=number({min:20,max:30,step:.5},p.comfort_temp,'No change'),level=number({min:1,max:100,step:1},p.light_level,'No change'),pause=check('Pause automatic control',p.pause===true);
+ start.type=end.type='time';start.value=p.start;end.value=p.end;const sync=()=>{temp.disabled=level.disabled=pause.box.checked};pause.box.onchange=sync;sync();
+ box.append(el('div',null,'days',...days),el('div',null,'fields',field('From',start),field('To',end),field('Comfort temperature (°C)',temp),field('Brightness (%)',level)),el('div',null,'acts',pause,button('Remove','',()=>box.remove())));
+ box.read=()=>({days:days.flatMap((d,i)=>d.box.checked?[i]:[]),start:start.value,end:end.value,pause:pause.box.checked,comfort_temp:temp.value,light_level:level.value});return box}
+function inputs(own,general,all){const got={},groups=new Map();for(const f of S.fields.filter(f=>all||f.room)){let i;if(f.type==='time'){i=el('input');i.type='time';i.value=own[f.key]??''}else i=number(f,own[f.key],general?general[f.key]:f.default);
+  got[f.key]=i;const hint=general&&f.type==='time'?` (general: ${general[f.key]})`:'';if(!groups.has(f.group))groups.set(f.group,el('div',null,'fields'));groups.get(f.group).append(field(f.label+(f.unit?` (${f.unit})`:'')+hint,i))}
+ return{groups,read:()=>Object.fromEntries(Object.entries(got).map(([k,i])=>[k,i.value]))}}
+function roomForm(form,r){
+ const own=S.rooms[r.id]||{},eff=S.effective[r.id],note=say(),enabled=check('Automatic control in this room',eff.enabled),ai=check('The AI may adjust this room',eff.ai),sleep=check('Lights may come on by themselves in sleep time',eff.sleep_lights),f=inputs(own,S.general,false),plan=el('div');
+ form.replaceChildren(enabled,ai,sleep,el('p','Leave a field empty to follow the general rules, shown in grey.','soft'));
+ for(const [g,box] of f.groups)form.append(el('h3',g),box);
+ form.append(el('h3','Schedule'),el('p','At these times the schedule comes before the AI and the settings above. If two overlap, the first one counts.','soft'),plan);
+ for(const p of own.periods||[])plan.append(periodRow(p));
+ form.append(el('div',null,'acts',button('Add a time','',()=>{const p=periodRow();plan.append(p);p.querySelector('input[type=time]').focus()})),el('div',null,'acts',button('Save room','main',()=>attempt(note,()=>api('settings/room/'+encodeURIComponent(r.id),'POST',{...f.read(),enabled:enabled.box.checked,ai:ai.box.checked,sleep_lights:sleep.box.checked,periods:[...plan.children].map(p=>p.read())}),'Saved.'))),note)}
+function showHome(){
+ const own=V.devices.filter(d=>d.included),auto=own.filter(d=>!d.status).length,off=own.filter(d=>d.offline).length,here=V.rooms.filter(r=>r.occupied).map(r=>r.name),lost=own.filter(d=>!d.area).length+V.sensors.filter(s=>!s.area).length;
+ const a=V.ai,lines=[el('p',[`${auto} of ${own.length} devices ${V.mode==='act'?'automatic right now':'ready for automatic control'}`,off?off+' offline':'',here.length?'someone in '+here.join(', '):'nobody detected',V.weather?`${V.weather.temperature} °C outside`:''].filter(Boolean).join(' · '))];
+ if(lost)lines.push(el('p',null,'',button(count(lost,'device or sensor needs','devices and sensors need')+' a room','',()=>{$('dshow').value='room';open('devices')})));
+ lines.push(el('p',a.at?`AI review ${when(a.at*1000)} by ${a.by}. ${a.notes.join(' ')}`:a.errors.length?'No AI has answered yet. The rules work without it.':'No AI review yet. The rules work without it.','soft'));
+ $('summary').replaceChildren(...lines);
+ const size=r=>V.devices.some(d=>d.area===r.id&&d.included)?2:V.sensors.some(s=>s.area===r.id)?1:0;
+ keep($('rooms'),rooms,[...V.rooms].sort((x,y)=>size(y)-size(x)),r=>r.id,roomCard)}
+
+// Devices tab
+const drows=new Map(),SHOW={own:['Used by the agent',d=>d.included],auto:['Ready for automatic control',d=>d.included&&!d.status],owned:['Controlled by an automation',d=>d.owners?.length],hold:['Left alone for now',d=>d.hold&&!d.owners.length],offline:['Offline',d=>d.included&&d.offline],room:['Needs a room',d=>d.included&&!d.area],other:['Other devices you can add',d=>!d.included],sensors:['Sensors',null]};
+$('dshow').replaceChildren(...select(Object.entries(SHOW).map(([k,v])=>[k,v[0]])).options);$('dshow').value='own';
+function showDevices(){const mode=$('dshow').value,q=$('dfind').value.trim().toLowerCase(),hit=x=>!q||(x.name+' '+x.id+' '+(V.rooms.find(r=>r.id===x.area)?.name||'')).toLowerCase().includes(q);
+ const ds=mode==='sensors'?[]:V.devices.filter(d=>SHOW[mode][1](d)&&hit(d)),ss=mode==='sensors'?V.sensors.filter(hit):mode==='room'?V.sensors.filter(s=>!s.area&&hit(s)):[];
+ const all=[...ds.map(d=>({...d,t:'d'})),...ss.map(s=>({...s,t:'s'}))];$('dcount').textContent=all.length?count(all.length,'item','items'):'Nothing matches.';
+ keep($('dlist'),drows,all,x=>x.id,x=>{const c=x.t==='d'?deviceRow(x):sensorRow(x,true);c.box.className='card';return c},x=>x.t==='d'?signature(x):!!x.area)}
+$('dfind').oninput=$('dshow').onchange=()=>showDevices();
+
+// Rules tab
+function showRules(){const g=S.general,saved=g,f=inputs(saved,null,true),note=say(),ha=check("Use Home Assistant's own AI when no provider answers",g.use_home_assistant_ai),pause=select([['','None'],...S.helpers.map(h=>[h,h])],g.pause_fans_entity);
+ if(g.pause_fans_entity&&!S.helpers.includes(g.pause_fans_entity)){const o=el('option',g.pause_fans_entity+' (missing)');o.value=g.pause_fans_entity;pause.append(o);pause.value=o.value}
+ const host=el('div',null,'grid');for(const [name,box] of f.groups){const c=el('div',null,'card',el('h2',name),box);if(name==='AI review')c.append(ha,el('div',null,'acts',button('Review now','',async b=>{b.disabled=true;try{await api('review','POST');note.ok('The AI review has started. The result appears under Activity.')}catch(e){note.bad(e.message)}b.disabled=false})));if(name==='Limits')box.append(field('Switch that pauses all fans',pause));host.append(c)}
+ $('rules').replaceChildren(el('p','These apply to every room, unless a room has its own settings.','soft'),host,el('div',null,'acts',button('Save rules','main',()=>attempt(note,()=>api('settings/general','POST',{...f.read(),use_home_assistant_ai:ha.box.checked,pause_fans_entity:pause.value}),'Saved.'))),note)}
+
+// Activity tab
+const KINDS={'':'Everything',done:'Done by the agent',would:'Would have done',person:'Changed by a person',ai:'AI reviews',failed:'Failed'};let logs=[],shown=50;
+$('lshow').replaceChildren(...select(Object.entries(KINDS)).options);$('lshow').value='';
+function drawLog(){const q=$('lfind').value.trim().toLowerCase(),k=$('lshow').value,r=$('lroom').value,hit=logs.filter(l=>(!k||l.kind===k)&&(!r||l.room===r)&&(!q||`${l.who} ${l.what} ${l.why} ${l.room||''}`.toLowerCase().includes(q)));
+ $('log').replaceChildren(...(hit.length?hit.slice(0,shown).map(l=>el('div',null,'row',el('div',null,'line',el('div',null,'',el('div',`${l.who}: ${l.what}`,l.kind==='failed'?'bad':''),el('div',[l.room,cap(l.why)].filter(Boolean).join(' · '),'soft')),el('div',when(l.at),'soft')))):[el('p','Nothing matches.','soft')]));$('lmore').hidden=hit.length<=shown}
+async function showLog(){logs=(await api('log')).log;const r=$('lroom').value;$('lroom').replaceChildren(...select([['','All rooms'],...V.rooms.map(x=>[x.name,x.name])]).options);$('lroom').value=r;drawLog()}
+$('lfind').oninput=$('lshow').onchange=$('lroom').onchange=()=>{shown=50;drawLog()};$('lmore').onclick=()=>{shown+=100;drawLog()};
+
+// AI providers: URL, key, save and test, choose a model, save
+let P=null,edit=null;const checked=new Set();
+async function showAI(){P=await api('providers');drawAI();for(const p of P.providers)if(p.model&&p.ok==null&&!checked.has(p.id)){checked.add(p.id);api(`providers/${p.id}/test`,'POST').catch(()=>{}).then(async()=>{P=await api('providers');if(!edit)drawAI()})}}
+function drawAI(){const good=[],bad=[];edit=null;
+ P.providers.forEach(p=>{const i=P.providers.filter(x=>x.model).indexOf(p),state=p.ok&&p.model?(i?'Backup '+i:'Main'):p.ok===false?p.message:p.model?'Checking…':'Choose a model';
+  (p.ok===false||!p.model?bad:good).push(el('div',null,'row',el('div',null,'line',el('div',null,'',el('div',p.name),el('div',[p.model,state].filter(Boolean).join(' · '),'soft '+(p.ok?'go':p.ok===false?'wait':''))),button('Edit','',()=>editor(p)))))});
+ const fold=el('details');fold.append(el('summary',count(bad.length,'provider needs','providers need')+' attention'),...bad);fold.open=!good.length;fold.hidden=!bad.length;
+ const note=say(),found=el('div');
+ $('ai').replaceChildren(el('div',null,'card',el('h2','AI providers'),el('p',good.length?'The first one is the main AI. The others are backups.':'No AI provider is working yet.','soft'),...good,fold,el('div',null,'acts',button('Add provider','main',()=>editor()),button('Find local AI','',async b=>{b.disabled=true;note.plain('Looking on this machine and your home network…');
+  try{const f=(await api('find?network=1','POST')).found;note.plain(f.length?'':'No new local AI server found.');found.replaceChildren(...f.map(x=>el('div',null,'row',el('div',null,'line',el('div',x.name),button('Add','',()=>editor(null,x))))))}catch(e){note.bad(e.message)}b.disabled=false})),note,found))}
+function editor(p,start){
+ edit=true;let id=p?.id,name=p?.name||start?.name||'';const vendor=select([['','Choose, or enter a URL below'],...P.presets.map(x=>[x.url,x.name])],P.presets.some(x=>x.url===p?.url)?p.url:''),url=el('input'),key=el('input'),model=el('select'),save=button('Save','main',saveModel),test=button('Save and test','main',saveTest),note=say(),done=say();
+ url.type='url';url.value=p?.url||start?.url||'';url.placeholder='https://…/v1';key.type='password';key.autocomplete='off';key.placeholder=p?.has_key?'Saved. Leave empty to keep it.':'';
+ vendor.onchange=()=>{if(vendor.value){url.value=vendor.value;name=vendor.selectedOptions[0].textContent;key.focus()}lock()};
+ const fill=(groups,chosen)=>{model.replaceChildren();const first=el('option',groups.length?'Choose a model':'Save and test first');first.value='';model.append(first);const names=groups.flatMap(g=>g.models);
+  if(chosen&&!names.includes(chosen)){const o=el('option',chosen);o.value=chosen;model.append(o)}for(const g of groups){const og=el('optgroup');og.label=`${g.group} (${g.models.length})`;for(const m of g.models){const o=el('option',m);o.value=m;og.append(o)}model.append(og)}
+  model.value=chosen||'';model.disabled=!groups.length;save.disabled=!model.value||model.disabled};
+ // Until the changed URL or key has been tested, the old list must not be used.
+ const lock=()=>{model.disabled=save.disabled=true};url.oninput=()=>{const v=P.presets.find(x=>x.url===url.value);vendor.value=v?.url||'';name=v?.name||'';lock()};key.oninput=lock;model.onchange=()=>{save.disabled=!model.value};fill(p?.models||[],p?.model);
+ async function saveTest(){test.disabled=true;done.plain('');note.plain('Testing the connection…');lock();
+  try{const a=await api('providers','POST',{id,name,url:url.value,key:key.value});id=a.id;if(key.value){key.value='';key.placeholder='Saved. Leave empty to keep it.'}P=await api('providers');p=P.providers.find(x=>x.id===id);url.value=p.url;
+   if(a.error){note.bad(`Saved, but the test failed: ${a.error}`);fill([],'')}else{fill(a.models,p.model);note.ok(`Connected. ${count(new Set(a.models.flatMap(g=>g.models)).size,'model','models')} loaded.`);model.focus()}}
+  catch(e){note.bad(e.message)}test.disabled=false;drop.hidden=!id}
+ async function saveModel(){save.disabled=test.disabled=true;done.plain('Saving…');try{P=await api(`providers/${id}/model`,'POST',{model:model.value});done.plain('Saved. Asking the model for a first answer…');checked.add(id);
+   try{done.ok('Saved. '+(await api(`providers/${id}/test`,'POST')).message)}catch(e){done.bad('Saved, but the model did not answer: '+e.message)}P=await api('providers')}catch(e){done.bad(e.message)}save.disabled=test.disabled=false}
+ let sure;const drop=button('Remove','',async()=>{if(!sure){drop.textContent='Remove it and its key?';sure=setTimeout(()=>{sure=0;drop.textContent='Remove'},5000);return}try{P=await api('providers/'+id,'DELETE');drawAI()}catch(e){done.bad(e.message)}});drop.hidden=!id;
+ const acts=el('div',null,'acts',button('Back to the list','',()=>drawAI()),drop);if(p&&P.providers[0].id!==p.id)acts.append(button('Make it earlier','',async()=>{try{P=await api(`providers/${id}/up`,'POST');drawAI()}catch(e){done.bad(e.message)}}));
+ const gap=(...k)=>el('div',null,'acts',...k),wide=f=>{f.style.marginTop='12px';return f};
+ $('ai').replaceChildren(el('div',null,'card',el('h2',p?p.name:'Add provider'),wide(field('Vendor',vendor)),wide(field('URL',url)),wide(field('Key',key)),gap(test),note,wide(field('Model',model)),gap(save),done,acts));
+ if(start)saveTest();else(p?url:vendor).focus()}
+
+// Page
+async function load(){try{V=await api('view')}catch{$('status').textContent="Can't reach the agent. Check that the app is running.";return}
+ const act=V.mode==='act';$('status').textContent=!V.connected?'Connecting to Home Assistant…':act?'Controlling devices':'Only watching, changes nothing by itself';$('mode').hidden=false;$('mode').textContent=act?'Stop controlling':'Let it control devices';$('mode').className=act?'':'main';
+ if(tab==='home')showHome();if(tab==='devices')showDevices();if(tab==='activity')await showLog().catch(()=>{})}
+$('mode').onclick=async()=>{$('mode').disabled=true;try{await api('mode','POST',{mode:V.mode==='act'?'watch':'act'});await load()}catch{$('status').textContent="The change wasn't saved. Try again."}$('mode').disabled=false};
+async function open(t){tab=t;for(const b of $('tabs').children){const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);$(b.dataset.tab).hidden=!on}
+ try{if(t==='rules'){await settings();showRules()}if(t==='ai')await showAI()}catch(e){$('status').textContent=e.message}if(V)load()}
+for(const [k,t] of Object.entries(TABS)){const b=button(t,'',()=>open(k));b.dataset.tab=k;b.setAttribute('role','tab');b.setAttribute('aria-controls',k);$('tabs').append(b)}
+settings().then(load).then(()=>open('home')).catch(e=>{$('status').textContent=e.message});setInterval(load,10000);
+</script></body></html>
