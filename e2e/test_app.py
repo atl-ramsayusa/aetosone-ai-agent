@@ -21,7 +21,7 @@ CONFIG = yaml.safe_load((Path(__file__).parents[1] / "aetosone_ai_agent" / "conf
 NETWORK, HA, APP, DATA = "aetosone-e2e", "aetosone-e2e-ha", "aetosone-e2e-app", "aetosone-e2e-data"
 # Supervisor's own addresses: the dashboard only answers to the gateway, 172.30.32.2.
 SUBNET, GATEWAY, HA_IP, APP_IP = "172.30.32.0/23", "172.30.32.2", "172.30.32.10", "172.30.33.1"
-HA_URL, APP_URL = f"http://{HA_IP}:8123", f"http://{APP_IP}:{CONFIG['ingress_port']}"
+HA_URL, APP_URL = f"http://{HA_IP}:8123", f"http://{APP_IP}:8099"
 FAN, TEMPERATURE, MOTION = "fan.living_room_fan", "sensor.outside_temperature", "binary_sensor.movement_backyard"
 
 
@@ -129,9 +129,10 @@ def test_image_matches_the_app_config():
     assert labels["io.hass.arch"] in CONFIG["arch"]
 
 
-def test_the_watchdog_address_works(token):
-    assert CONFIG["watchdog"] == "http://[HOST]:8099/health"
-    assert http(CONFIG["watchdog"].replace("[HOST]", APP_IP))["ok"] is True
+def test_the_health_check_works(token):
+    state = until(lambda: docker("inspect", "--format", "{{.State.Health.Status}}", APP).strip() != "starting"
+                  and docker("inspect", "--format", "{{json .State.Health}}", APP), 45, "the health check")
+    assert json.loads(state)["Status"] == "healthy", state
 
 
 def test_only_the_gateway_reaches_the_dashboard(token):

@@ -6,12 +6,8 @@ url: https://github.com/atl-ramsayusa/aetosone-ai-agent
 arch:
   - amd64
   - aarch64
-startup: application
-boot: auto
 stage: experimental
 homeassistant_api: true
 ingress: true
-ingress_port: 8099
 panel_icon: mdi:home-analytics
 panel_title: AetosOne Agent
-watchdog: "http://[HOST]:8099/health"

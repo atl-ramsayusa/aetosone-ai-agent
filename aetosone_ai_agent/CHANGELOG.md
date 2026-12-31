@@ -3,6 +3,7 @@
 ## 0.4.2
 
 - The dashboard and the documentation show "Powered by www.aetostechlabs.com".
+- Home Assistant's watchdog now uses the health check built into the app.
 - Every version is now tested against a real Home Assistant, on Intel/AMD and ARM, before it is released.
 
 ## 0.4.1
