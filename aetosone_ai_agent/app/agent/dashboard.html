@@ -36,7 +36,7 @@ label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:1
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:14px}summary:before{content:"›";margin-right:8px;transition:none}details[open]>summary:before{transform:rotate(90deg)}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
 .days{display:flex;flex-wrap:wrap;gap:4px 14px}.days .check{font-size:14px;gap:6px}
-.narrow{max-width:640px}.status{min-height:24px}
+.narrow{max-width:640px}footer{padding:0 16px 24px;text-align:center}footer a{color:inherit;display:inline-block;padding:12px 4px}.status{min-height:24px}
 </style></head><body>
 <header><div class="top"><div><h1>AetosOne Agent</h1><p class="soft" id="status" role="status">Loading…</p></div><button id="mode" class="main" hidden></button></div>
 <div><nav role="tablist" id="tabs"></nav></div></header>
@@ -46,7 +46,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 <section id="ai" class="narrow" hidden></section>
 <section id="rules" hidden></section>
 <section id="activity" hidden><div class="filters"><label>Search<input id="lfind" type="search"></label><label>Show<select id="lshow"></select></label><label>Room<select id="lroom"></select></label></div><div class="card"><div id="log"></div><button id="lmore" hidden>Show more</button></div></section>
-</main><script>
+</main><footer class="soft">Powered by <a href="https://www.aetostechlabs.com" target="_blank" rel="noopener">www.aetostechlabs.com</a></footer><script>
 const $=id=>document.getElementById(id);let V,S,tab='home';
 const TABS={home:'Rooms',devices:'Devices',rules:'Rules',ai:'AI providers',activity:'Activity'};
 function el(tag,text,cls,...kids){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;e.append(...kids);return e}

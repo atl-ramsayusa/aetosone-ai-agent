@@ -1,0 +1,67 @@
+name: Test and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Rules and app config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r tests/requirements.txt
+      - run: pytest
+      - uses: frenck/action-addon-linter@v3
+        with:
+          path: ./aetosone_ai_agent
+
+  app:
+    name: Build and run (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build the image as Home Assistant does
+        run: |
+          version=$(sed -n 's/^version: "\(.*\)"/\1/p' aetosone_ai_agent/config.yaml)
+          docker build --build-arg BUILD_VERSION="$version" --build-arg BUILD_ARCH=${{ matrix.arch }} -t aetosone-ai-agent:test aetosone_ai_agent
+      - run: pip install -r e2e/requirements.txt && playwright install --with-deps chromium
+      - name: Run it with a real Home Assistant
+        run: pytest e2e -v
+
+  release:
+    name: Release
+    needs: [rules, app]
+    # Home Assistant installs from the public repository, so only that one has releases.
+    if: github.event_name == 'push' && github.repository == 'atl-ramsayusa/aetosone-ai-agent'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Release a new version once
+        run: |
+          version=$(sed -n 's/^version: "\(.*\)"/\1/p' aetosone_ai_agent/config.yaml)
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version is already released"; exit 0; fi
+          awk -v v="## $version" '$0==v{on=1;next} /^## /{on=0} on' aetosone_ai_agent/CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "AetosOne AI Agent $version" --notes-file notes.md

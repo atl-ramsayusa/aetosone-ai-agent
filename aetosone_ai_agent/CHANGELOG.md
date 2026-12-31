@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- The dashboard and the documentation show "Powered by www.aetostechlabs.com".
+- Every version is now tested against a real Home Assistant, on Intel/AMD and ARM, before it is released.
+
 ## 0.4.1
 
 - Testing a provider that was added in an earlier version says why it failed.

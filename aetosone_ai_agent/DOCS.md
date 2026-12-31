@@ -42,3 +42,5 @@ The first provider is the main AI. The others are backups, asked in order when t
 - Keys are kept only in this app's private storage, are sent only to that service, and are never shown again.
 
 If none answers, the agent uses the AI set under Settings > System > AI in Home Assistant. Without any AI, the local rules still run. A local model without a graphics card can take minutes to answer.
+
+Powered by [www.aetostechlabs.com](https://www.aetostechlabs.com)
